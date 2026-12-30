@@ -106,5 +106,17 @@ database/        ddl.sql, data.sql, queries.sql, constraint_tests.sql
 - [x] DELETE action and a standalone UPDATE action
 - [x] Gemini: incident summary + "what did this account touch?" explanation
 - [x] ML pipeline: anomaly detection + alert clustering
-### To do
 
+### IMPORTANT
+> This is a public copy of our CSCI 4370 (UGA) group project, published
+> without its original commit history. The Gemini API key has been removed. The
+> app runs normally without a key, and only the AI features ("Explain with
+> Gemini" and incident summaries) need one.
+>
+> To enable them, create a free key at https://aistudio.google.com/apikey and set
+> it in the same terminal before starting the app:
+>
+> ```bash
+> export GEMINI_API_KEY=your-key-here
+> mvn spring-boot:run
+> ```
