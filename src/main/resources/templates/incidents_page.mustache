@@ -1,0 +1,20 @@
+{{>fragments/header}}
+<table>
+    <tr><th>#</th><th>Title</th><th>Severity</th><th>Status</th><th>Opened</th><th>Lead analyst</th><th class="num">Alerts</th><th>Actions</th></tr>
+    {{#incidents}}
+    <tr>
+        <td><a href="/incidents/{{incidentId}}">#{{incidentId}}</a></td>
+        <td><a href="/incidents/{{incidentId}}">{{title}}</a></td>
+        <td><span class="sev sev-{{severity}}">{{severity}}</span></td>
+        <td>{{status}}</td><td>{{openedAt}}</td><td>{{leadAnalyst}}</td><td class="num">{{alertCount}}</td>
+        <td>
+            <form action="/incidents/{{incidentId}}/delete" method="post"
+                  onsubmit="return confirm('Delete this incident? Its alerts will be unlinked, not deleted.');">
+                <button type="submit" class="btn-danger btn-small">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {{/incidents}}
+    {{^incidents}}<tr><td colspan="8" class="empty">No incidents.</td></tr>{{/incidents}}
+</table>
+{{>fragments/footer}}

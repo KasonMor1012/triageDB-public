@@ -1,0 +1,12 @@
+TriageDB stores analyst passwords as PBKDF2-HMAC-SHA256 hashes.
+We use 600,000 iterations and generate a new random 16-byte salt
+for each password. The database stores the algorithm identifier,
+iteration count, salt, and derived hash in analyst.password_hash.
+
+At login, we use the stored salt to derive a hash from the submitted
+password and compare it with the stored hash. After a successful
+login, we rotate the session ID and store the analyst ID in the
+session. Saved decisions use that analyst ID.
+
+The three login pairs in readme.txt are shared test credentials for
+the class demo.

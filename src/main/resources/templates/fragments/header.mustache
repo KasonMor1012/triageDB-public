@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{pageTitle}} · TriageDB</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="nav">
+    <a class="brand" href="/home">TriageDB</a>
+    <a href="/home">Home</a>
+    <a href="/alerts">Alert Queue</a>
+    <a href="/incidents">Incidents</a>
+    <a href="/detectors">Detectors</a>
+    {{#logoutToken}}
+    <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="token" value="{{logoutToken}}">
+        <button type="submit">Log out</button>
+    </form>
+    {{/logoutToken}}
+    {{^logoutToken}}
+    <a href="/login">Log in</a>
+    {{/logoutToken}}
+</nav>
+<main>
+<h1>{{pageTitle}}</h1>
+{{#errorMessage}}<div class="msg error">{{.}}</div>{{/errorMessage}}
+{{#successMessage}}<div class="msg ok">{{.}}</div>{{/successMessage}}

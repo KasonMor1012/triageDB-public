@@ -1,0 +1,9 @@
+{{>fragments/header}}
+{{^errorMessage}}<p>Connected to <code>triage_db</code>. Row counts for every table:</p>{{/errorMessage}}
+<table class="narrow">
+    <tr><th>Table</th><th class="num">Rows</th></tr>
+    {{#tableCounts}}
+    <tr><td><code>{{tableName}}</code></td><td class="num">{{rowCount}}</td></tr>
+    {{/tableCounts}}
+</table>
+{{>fragments/footer}}

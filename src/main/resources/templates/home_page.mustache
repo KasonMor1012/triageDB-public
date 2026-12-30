@@ -1,0 +1,68 @@
+{{>fragments/header}}
+{{#kpis}}
+<div class="kpis">
+    <a class="kpi" href="/alerts"><div class="kpi-num">{{openAlerts}}</div><div class="kpi-label">Open alerts</div></a>
+    <a class="kpi kpi-hot" href="/alerts"><div class="kpi-num">{{urgentAlerts}}</div><div class="kpi-label">High / critical</div></a>
+    <a class="kpi" href="/alerts"><div class="kpi-num">{{untriagedAlerts}}</div><div class="kpi-label">Untriaged (new)</div></a>
+    <a class="kpi" href="/incidents"><div class="kpi-num">{{openIncidents}}</div><div class="kpi-label">Open incidents</div></a>
+    <div class="kpi"><div class="kpi-num">{{events24h}}</div><div class="kpi-label">Log events, last 24 h</div></div>
+    <div class="kpi"><div class="kpi-num">{{decisions24h}}</div><div class="kpi-label">Decisions, last 24 h</div></div>
+</div>
+{{/kpis}}
+
+<div class="grid2">
+    <section class="card">
+        <h2>Open alerts by severity</h2>
+        {{#severityBars}}
+        <div class="bar-row">
+            <span class="bar-label">{{label}}</span>
+            <span class="bar-track"><span class="bar-fill {{cssClass}}" style="width: {{percent}}%"></span></span>
+            <span class="bar-count">{{count}}</span>
+        </div>
+        {{/severityBars}}
+    </section>
+
+    <section class="card">
+        <h2>Hosts in the most alerts</h2>
+        {{#topHosts}}
+        <div class="bar-row">
+            <span class="bar-label">{{label}}<br><small>{{detail}}</small></span>
+            <span class="bar-track"><span class="bar-fill {{cssClass}}" style="width: {{percent}}%"></span></span>
+            <span class="bar-count">{{count}}</span>
+        </div>
+        {{/topHosts}}
+        {{^topHosts}}<p class="empty">No alert evidence yet.</p>{{/topHosts}}
+    </section>
+</div>
+
+<div class="grid2 wide-left">
+    <section>
+        <h2>Latest alerts <a class="more" href="/alerts">view queue →</a></h2>
+        <table>
+            <tr><th>#</th><th>Severity</th><th>Detector</th><th>Status</th><th>Created</th></tr>
+            {{#recentAlerts}}
+            <tr>
+                <td><a href="/alerts/{{alertId}}">#{{alertId}}</a></td>
+                <td><span class="sev sev-{{severity}}">{{severity}}</span></td>
+                <td>{{detector}}</td><td>{{status}}</td><td>{{createdAt}}</td>
+            </tr>
+            {{/recentAlerts}}
+            {{^recentAlerts}}<tr><td colspan="5" class="empty">No alerts.</td></tr>{{/recentAlerts}}
+        </table>
+    </section>
+
+    <section>
+        <h2>Recent analyst activity</h2>
+        <table>
+            <tr><th>When</th><th>Analyst</th><th>Decision</th></tr>
+            {{#recentDecisions}}
+            <tr>
+                <td>{{when}}</td><td>{{analyst}}</td>
+                <td>{{verdict}} on <a href="/alerts/{{alertId}}">#{{alertId}}</a></td>
+            </tr>
+            {{/recentDecisions}}
+            {{^recentDecisions}}<tr><td colspan="3" class="empty">No decisions yet.</td></tr>{{/recentDecisions}}
+        </table>
+    </section>
+</div>
+{{>fragments/footer}}

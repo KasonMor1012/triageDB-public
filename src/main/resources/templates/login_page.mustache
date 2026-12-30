@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{pageTitle}} · TriageDB</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="auth">
+<div class="auth-brand">TriageDB</div>
+<h1>{{pageTitle}}</h1>
+{{#errorMessage}}<div class="msg error">{{.}}</div>{{/errorMessage}}
+{{#successMessage}}<div class="msg ok">{{.}}</div>{{/successMessage}}
+
+<form method="post" action="/login" class="card">
+    <input type="hidden" name="token" value="{{formToken}}">
+
+    <p>
+        <label>Email
+            <input type="email" name="email" autocomplete="username" maxlength="255" required>
+        </label>
+    </p>
+    <p>
+        <label>Password
+            <input type="password" name="password" autocomplete="current-password"
+                   maxlength="128" required>
+        </label>
+    </p>
+    <button type="submit">Log in</button>
+</form>
+
+<p>Need an account? <a href="/signup">Sign up</a>.</p>
+
+{{>fragments/footer}}

@@ -1,0 +1,58 @@
+{{>fragments/header}}
+{{#incident}}
+<div class="card">
+    <b>{{title}}</b><br>
+    <span class="sev sev-{{severity}}">{{severity}}</span> · status <b>{{status}}</b> ·
+    opened {{openedAt}} · lead analyst {{leadAnalyst}} · {{alertCount}} alert(s)
+</div>
+
+<div class="card">
+    <form action="/incidents/{{incidentId}}/status" method="post" style="display:inline;">
+        <select name="status">
+            <option value="open">open</option>
+            <option value="investigating">investigating</option>
+            <option value="contained">contained</option>
+            <option value="closed">closed</option>
+        </select>
+        <button type="submit">Update status</button>
+    </form>
+
+    <form action="/incidents/{{incidentId}}/delete" method="post" style="display:inline;"
+          onsubmit="return confirm('Delete this incident? Its alerts will be unlinked, not deleted.');">
+        <button type="submit" class="btn-danger">Delete incident</button>
+    </form>
+</div>
+
+<h2>Timeline</h2>
+<table>
+    <tr><th>Time</th><th>Type</th><th>What happened</th></tr>
+    {{#timeline}}
+    <tr><td>{{ts}}</td><td>{{kind}}</td><td>{{detail}}</td></tr>
+    {{/timeline}}
+    {{^timeline}}<tr><td colspan="3" class="empty">Nothing on the timeline yet.</td></tr>{{/timeline}}
+</table>
+
+<h2>Alerts in this incident</h2>
+<table>
+    <tr><th>#</th><th>Severity</th><th>Status</th><th>Detector</th><th>Created</th><th class="num">IOC hits</th><th>Latest verdict</th></tr>
+    {{#alerts}}
+    <tr>
+        <td><a href="/alerts/{{alertId}}">#{{alertId}}</a></td>
+        <td><span class="sev sev-{{severity}}">{{severity}}</span></td>
+        <td>{{status}}</td><td>{{detector}}</td><td>{{createdAt}}</td>
+        <td class="num">{{iocHits}}</td><td>{{latestVerdict}}</td>
+    </tr>
+    {{/alerts}}
+</table>
+
+<h2>AI summary</h2>
+<div class="card summary">{{aiSummary}}</div>
+
+{{^hasSummary}}
+<form action="/incidents/{{incidentId}}/summary" method="post" style="display:inline;">
+    <button type="submit">Generate AI summary</button>
+</form>
+{{/hasSummary}}
+{{#hasSummary}}<span>AI summary saved</span>{{/hasSummary}}
+{{/incident}}
+{{>fragments/footer}}

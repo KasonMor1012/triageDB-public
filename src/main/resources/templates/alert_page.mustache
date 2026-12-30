@@ -1,0 +1,80 @@
+{{>fragments/header}}
+{{#alert}}
+<div class="card">
+    <span class="sev sev-{{severity}}">{{severity}}</span>
+    <b>{{detector}}</b> · score {{score}} · status <b>{{status}}</b> · created {{createdAt}}<br>
+    Cluster: {{cluster}} · IOC hits: {{iocHits}} · Latest verdict: {{latestVerdict}} ·
+    Incident: {{#hasIncident}}<a href="/incidents/{{incidentId}}">#{{incidentId}} {{incident}}</a>{{/hasIncident}}{{^hasIncident}}—{{/hasIncident}}
+</div>
+
+<h2>Evidence (triggering log events)</h2>
+<table>
+    <tr><th>#</th><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Service</th>
+        <th class="num">Bytes out</th><th class="num">Bytes in</th><th>Account</th><th>Ground truth</th></tr>
+    {{#events}}
+    <tr>
+        <td>{{eventId}}</td><td>{{eventTs}}</td>
+        <td>{{srcIp}}:{{srcPort}}</td><td>{{dstIp}}:{{dstPort}}</td>
+        <td>{{protocol}}</td><td>{{service}}</td>
+        <td class="num">{{bytesOut}}</td><td class="num">{{bytesIn}}</td>
+        <td>{{username}}</td><td>{{category}}</td>
+    </tr>
+    {{/events}}
+    {{^events}}<tr><td colspan="10" class="empty">No events linked to this alert.</td></tr>{{/events}}
+</table>
+
+<h2>What did this account touch around the time of the evidence?</h2>
+<form method="get" action="/alerts/{{alertId}}" class="inline">
+    Look back <input type="number" name="window" value="{{window}}" min="1" max="1440"> minutes
+    <button type="submit">Update</button>
+</form>
+<table>
+    <tr><th>Account</th><th>Destination IP</th><th>Host</th><th>Port</th><th>Service</th>
+        <th class="num">Flows</th><th>First seen</th><th>Last seen</th><th class="num">Bytes sent</th></tr>
+    {{#touches}}
+    <tr>
+        <td>{{username}}</td><td>{{ip}}</td><td>{{host}}</td><td>{{port}}</td><td>{{service}}</td>
+        <td class="num">{{flows}}</td><td>{{firstSeen}}</td><td>{{lastSeen}}</td><td class="num">{{bytesSent}}</td>
+    </tr>
+    {{/touches}}
+    {{^touches}}<tr><td colspan="9" class="empty">No attributed account activity in this window.</td></tr>{{/touches}}
+</table>
+
+{{#signedIn}}
+<form method="post" action="/alerts/{{alertId}}/explain" class="inline">
+    <input type="hidden" name="token" value="{{decisionToken}}">
+    <input type="hidden" name="window" value="{{window}}">
+    <button type="submit">Explain with Gemini</button>
+</form>
+{{/signedIn}}
+{{^signedIn}}<p><a href="/login">Log in</a> to use the Gemini explanation.</p>{{/signedIn}}
+{{#aiExplanation}}<div class="card" style="white-space:pre-wrap;">{{.}}</div>{{/aiExplanation}}
+
+<h2>Decisions</h2>
+<table>
+    <tr><th>When</th><th>Analyst</th><th>Verdict</th><th>Notes</th></tr>
+    {{#decisions}}
+    <tr><td>{{decidedAt}}</td><td>{{analyst}}</td><td>{{verdict}}</td><td>{{notes}}</td></tr>
+    {{/decisions}}
+    {{^decisions}}<tr><td colspan="4" class="empty">No decisions yet.</td></tr>{{/decisions}}
+</table>
+
+<h2>Record a decision</h2>
+
+{{#signedIn}}
+<form method="post" action="/alerts/{{alertId}}/decision" class="card">
+    <input type="hidden" name="token" value="{{decisionToken}}">
+    <label>Verdict
+        <select name="verdict">{{#verdicts}}<option value="{{value}}">{{label}}</option>{{/verdicts}}</select>
+    </label>
+    <label>Notes <input type="text" name="notes" maxlength="1000" size="50"></label>
+    <button type="submit">Save decision</button>
+</form>
+{{/signedIn}}
+
+{{^signedIn}}
+<p><a href="/login">Log in</a> to record a decision.</p>
+{{/signedIn}}
+
+{{/alert}}
+{{>fragments/footer}}

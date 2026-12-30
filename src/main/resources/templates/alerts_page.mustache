@@ -1,0 +1,27 @@
+{{>fragments/header}}
+<p>
+    {{alertCount}} alert(s).
+    {{#showingAll}}Showing all alerts · <a href="/alerts">hide closed</a>{{/showingAll}}
+    {{^showingAll}}Showing open alerts · <a href="/alerts?all=true">show closed too</a>{{/showingAll}}
+</p>
+<table>
+    <tr>
+        <th>#</th><th>Severity</th><th>Status</th><th>Detector</th><th>Created</th>
+        <th>Cluster</th><th class="num">IOC hits</th><th>Latest verdict</th><th>Incident</th>
+    </tr>
+    {{#alerts}}
+    <tr>
+        <td><a href="/alerts/{{alertId}}">#{{alertId}}</a></td>
+        <td><span class="sev sev-{{severity}}">{{severity}}</span></td>
+        <td>{{status}}</td>
+        <td>{{detector}}</td>
+        <td>{{createdAt}}</td>
+        <td>{{cluster}}</td>
+        <td class="num">{{iocHits}}</td>
+        <td>{{latestVerdict}}</td>
+        <td>{{#hasIncident}}<a href="/incidents/{{incidentId}}">#{{incidentId}}</a>{{/hasIncident}}{{^hasIncident}}—{{/hasIncident}}</td>
+    </tr>
+    {{/alerts}}
+    {{^alerts}}<tr><td colspan="9" class="empty">No alerts.</td></tr>{{/alerts}}
+</table>
+{{>fragments/footer}}

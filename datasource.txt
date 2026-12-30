@@ -1,0 +1,9 @@
+We kept the six sample log events already in TriageDB and used SQL in
+data.sql to generate 1,200 more. The new events represent routine HTTP
+and SMB traffic between computers in our demo. We varied the timestamps,
+source ports, connection durations, byte counts, and packet counts.
+We labeled the generated events BENIGN and set their timestamps before
+the sample alerts.
+
+After importing data.sql into MySQL, we checked the Database Status page
+and confirmed that the log_event table contained 1,206 rows.

@@ -1,0 +1,73 @@
+TriageDB Index Performance
+
+Environment: MySQL 8.0 in Docker, populated with data.sql.
+The log_event table contained 1,206 rows. The analyst_decision table
+contained 3 rows.
+
+Method: Each query was measured three times using EXPLAIN ANALYZE.
+The reported time is the second value in the top-level actual time range,
+in milliseconds. The before runs excluded the candidate index using
+IGNORE INDEX. The after runs allowed the optimizer to choose its plan,
+and MySQL used the candidate index in all three runs for both queries.
+The index definitions below are already included in the schema.
+
+1. Account activity before an alert
+
+Page: /alerts/1
+Purpose: Summarize the destinations contacted by an account linked to
+alert 1 during the 60 minutes before the alert.
+
+Index:
+CREATE INDEX ix_event_user_ts ON log_event (user_id, event_ts);
+
+Query:
+SELECT u.username, h.ip_address, h.hostname, e.dst_port, e.service,
+       COUNT(*) AS flows,
+       DATE_FORMAT(MIN(e.event_ts), '%Y-%m-%d %H:%i:%s') AS first_seen,
+       DATE_FORMAT(MAX(e.event_ts), '%Y-%m-%d %H:%i:%s') AS last_seen,
+       SUM(e.bytes_out) AS bytes_sent
+FROM alert a
+JOIN (
+    SELECT DISTINCT ae.alert_id, ev.user_id
+    FROM alert_event ae
+    JOIN log_event ev ON ev.event_id = ae.event_id
+    WHERE ev.user_id IS NOT NULL
+) acct ON acct.alert_id = a.alert_id
+JOIN log_event e
+    ON e.user_id = acct.user_id
+    AND e.event_ts BETWEEN a.created_at - INTERVAL 60 MINUTE AND a.created_at
+JOIN user_account u ON u.user_id = e.user_id
+JOIN host h ON h.host_id = e.dst_host_id
+WHERE a.alert_id = 1
+GROUP BY u.username, h.ip_address, h.hostname, e.dst_port, e.service
+ORDER BY first_seen;
+
+Before (index excluded): 0.387, 0.118, 0.206 ms. Median: 0.206 ms.
+After (index used):      0.238, 0.256, 0.221 ms. Median: 0.238 ms.
+
+MySQL used ix_event_user_ts to look up the account and apply the
+timestamp condition. The indexed plan had a higher median in these runs.
+
+2. Analyst decision history
+
+Page: /alerts/1
+Purpose: Show the analyst, verdict, and notes for each decision on
+alert 1, newest first.
+
+Index:
+CREATE INDEX ix_dec_alert ON analyst_decision (alert_id, decided_at);
+
+Query:
+SELECT an.full_name, ad.verdict, ad.notes,
+       DATE_FORMAT(ad.decided_at, '%Y-%m-%d %H:%i:%s') AS decided_at
+FROM analyst_decision ad
+JOIN analyst an ON an.analyst_id = ad.analyst_id
+WHERE ad.alert_id = 1
+ORDER BY ad.decided_at DESC, ad.decision_id DESC;
+
+Before (index excluded): 0.0884, 0.0268, 0.0324 ms. Median: 0.0324 ms.
+After (index used):      0.0759, 0.0651, 0.0465 ms. Median: 0.0651 ms.
+
+MySQL switched from scanning analyst_decision to looking up matching
+rows through ix_dec_alert. With only three decision rows, the indexed
+plan had a higher median in these runs.

@@ -1,0 +1,11 @@
+{{>fragments/header}}
+<p>Event-level precision: of the log events behind each detector's alerts, the share labelled malicious in the ground truth.</p>
+<table>
+    <tr><th>Detector</th><th>Type</th><th class="num">Alerts</th><th class="num">Events</th><th class="num">Malicious events</th><th class="num">Precision</th></tr>
+    {{#detectors}}
+    <tr><td>{{name}}</td><td>{{type}}</td><td class="num">{{alerts}}</td><td class="num">{{totalEvents}}</td>
+        <td class="num">{{maliciousEvents}}</td><td class="num">{{precision}}</td></tr>
+    {{/detectors}}
+    {{^detectors}}<tr><td colspan="6" class="empty">No detectors.</td></tr>{{/detectors}}
+</table>
+{{>fragments/footer}}
